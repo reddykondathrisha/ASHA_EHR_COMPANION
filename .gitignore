@@ -1,0 +1,35 @@
+# Node / React Web
+node_modules/
+asha-ehr-web/node_modules/
+asha-ehr-web/build/
+.npm
+
+# Python / FastAPI
+venv/
+backend/venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+*.log
+
+# Android / Gradle
+.gradle/
+asha-ehr-android/.gradle/
+asha-ehr-android/build/
+asha-ehr-android/app/build/
+asha-ehr-android/captures/
+*.apk
+*.aar
+
+# IDEs & OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Scratch / Temp
+scratch_search.txt
+scratch/

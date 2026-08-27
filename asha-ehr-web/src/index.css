@@ -1,0 +1,358 @@
+:root {
+  --primary-color: #1976D2;
+  --primary-dark: #0D47A1;
+  --primary-light: #E3F2FD;
+  --accent-color: #42A5F5;
+  --success-color: #2E7D32;
+  --warning-color: #ED6C02;
+  --danger-color: #D32F2F;
+  --bg-color: #F4F8FC;
+  --card-bg: rgba(255, 255, 255, 0.88);
+  --text-main: #1A2533;
+  --text-muted: #546E7A;
+  --border-color: rgba(227, 242, 253, 0.8);
+  --border-radius: 20px;
+  --box-shadow: 0 10px 30px rgba(25, 118, 210, 0.06);
+  --box-shadow-hover: 0 18px 40px rgba(25, 118, 210, 0.14);
+  --transition-fast: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Mobile Spacing & Typography CSS Variables */
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+
+  --font-xs: 0.75rem;
+  --font-sm: 0.875rem;
+  --font-md: 1rem;
+  --font-lg: 1.125rem;
+  --font-xl: 1.25rem;
+  --font-2xl: 1.5rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  max-width: 100%;
+  font-family: 'Plus Jakarta Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+img, svg, video {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Touch-friendly inputs & buttons (Minimum 48px touch height, 16px font to avoid Android auto-zoom) */
+button, input, select, textarea {
+  touch-action: manipulation;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="email"],
+input[type="password"],
+input[type="date"],
+input[type="tel"],
+select,
+textarea {
+  font-size: 1rem;
+  box-sizing: border-box;
+}
+
+button {
+  min-height: 44px;
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
+}
+
+/* Glassmorphism utility classes */
+.glass-card {
+  background: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.8) !important;
+  box-shadow: 0 10px 30px rgba(25, 118, 210, 0.06) !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  max-width: 100%;
+}
+
+.glass-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 40px rgba(25, 118, 210, 0.14) !important;
+  border-color: rgba(25, 118, 210, 0.3) !important;
+}
+
+/* Scrollable Table Wrapper */
+.table-responsive {
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  margin-bottom: 1rem;
+  border-radius: 12px;
+  box-sizing: border-box !important;
+}
+
+.table-responsive table {
+  width: 100%;
+  min-width: 600px;
+}
+
+/* Responsive Grid Helpers */
+.responsive-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--spacing-md);
+}
+
+.responsive-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--spacing-md);
+}
+
+/* Animations */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 0 rgba(46, 125, 50, 0.7); }
+  50% { transform: scale(1.05); opacity: 0.8; box-shadow: 0 0 0 8px rgba(46, 125, 50, 0); }
+}
+
+.pulse-glow-dot {
+  animation: pulseGlow 2s infinite ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-slide-up {
+  animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes slideInRight {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes bellShake {
+  0% { transform: rotate(0); }
+  15% { transform: rotate(14deg); }
+  30% { transform: rotate(-14deg); }
+  45% { transform: rotate(10deg); }
+  60% { transform: rotate(-10deg); }
+  75% { transform: rotate(4deg); }
+  85% { transform: rotate(-4deg); }
+  100% { transform: rotate(0); }
+}
+
+.bell-shake-icon {
+  animation: bellShake 2.5s infinite ease-in-out;
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(1deg); }
+}
+
+.float-animation {
+  animation: floatSlow 6s ease-in-out infinite;
+}
+
+/* Interactive hover classes */
+.hover-lift {
+  transition: transform 0.25s ease, box-shadow 0.25s ease !important;
+}
+
+.hover-lift:hover {
+  transform: translateY(-4px) !important;
+  box-shadow: 0 14px 30px rgba(13, 71, 161, 0.12) !important;
+}
+
+.hover-scale {
+  transition: transform 0.2s ease !important;
+}
+
+.hover-scale:hover {
+  transform: scale(1.02) !important;
+}
+
+.btn-ripple {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.2s ease;
+}
+
+.btn-ripple:active {
+  transform: scale(0.97);
+}
+
+/* Scrollbar Customization */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #EBF3FA;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #B0BEC5;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #78909C;
+}
+
+/* Global Print Mode */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
+
+.table-row-hover:hover {
+  background-color: #E3F2FD !important;
+  transition: background-color 0.2s ease;
+}
+
+/* ==========================================================================
+   RESPONSIVE MEDIA QUERIES FOR DESKTOP, TABLET, AND MOBILE BREAKPOINTS
+   ========================================================================== */
+
+/* 1. Desktop / Large Displays (>= 1024px) */
+@media (min-width: 1024px) {
+  .desktop-only-flex {
+    display: flex !important;
+  }
+  .mobile-only-block {
+    display: none !important;
+  }
+}
+
+/* 2. Tablet Viewports (768px – 1023px) */
+@media (max-width: 1023px) and (min-width: 768px) {
+  .responsive-grid-4 {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  .content-padding {
+    padding: 16px !important;
+  }
+}
+
+/* 3. Mobile Viewports (< 768px) */
+@media (max-width: 767px) {
+  html, body {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+  }
+
+  .responsive-grid-4,
+  .responsive-grid-2,
+  .form-grid-2,
+  .form-grid-3,
+  .grid-2-col {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .mobile-stack,
+  .responsive-header {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+    width: 100% !important;
+  }
+
+  .mobile-full-btn {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+
+  .mobile-full-modal,
+  .modal-dialog-responsive {
+    width: 94vw !important;
+    max-width: 94vw !important;
+    max-height: 90vh !important;
+    border-radius: 16px !important;
+    margin: auto !important;
+    box-sizing: border-box !important;
+  }
+
+  .hide-on-mobile {
+    display: none !important;
+  }
+
+  .page-container-responsive {
+    padding: 12px 10px !important;
+  }
+
+  .card-responsive {
+    padding: 16px 14px !important;
+  }
+}
+
+/* 4. Small Smartphone Devices (<= 480px) */
+@media (max-width: 480px) {
+  body {
+    font-size: 14px;
+  }
+
+  .mobile-compact-padding {
+    padding: 10px !important;
+  }
+
+  .mobile-quick-actions {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  .page-container-responsive {
+    padding: 10px 8px !important;
+  }
+}
+
+/* 5. Ultra Small Mobile Devices (<= 360px) */
+@media (max-width: 360px) {
+  .mobile-quick-actions {
+    grid-template-columns: 1fr !important;
+  }
+
+  .otp-box-responsive {
+    width: 36px !important;
+    height: 46px !important;
+    font-size: 18px !important;
+  }
+}

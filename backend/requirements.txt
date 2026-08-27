@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+pymongo
+bcrypt
+python-jose[cryptography]
+python-dotenv
+pydantic
+google-genai
+google-auth
+requests
