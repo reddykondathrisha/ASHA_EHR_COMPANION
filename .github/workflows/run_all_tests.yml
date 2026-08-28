@@ -1,0 +1,60 @@
+name: ASHA EHR Companion - All 4 Tests & Excel Report Artifacts
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  run-all-4-tests:
+    name: Execute All 4 Tests & Generate Excel Reports
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.10 Environment
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          cache: 'pip'
+
+      - name: Set up Node.js 18 Environment
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Set up JDK 17 Environment for Android Tests
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install Backend & Test Python Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install openpyxl pandas scikit-learn pytest fastapi uvicorn pymongo python-dotenv requests joblib
+
+      - name: Install Web Frontend Dependencies
+        run: |
+          cd asha-ehr-web
+          npm install --legacy-peer-deps
+
+      - name: Execute All 4 Test Suites & Produce Excel Reports
+        run: |
+          python run_all_tests.py
+
+      - name: List Generated Test Excel Reports
+        run: |
+          ls -la test_reports/
+
+      - name: Upload All 4 Test Excel Reports as Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: all-4-test-excel-reports
+          path: test_reports/*.xlsx
+          retention-days: 30
+          if-no-files-found: error

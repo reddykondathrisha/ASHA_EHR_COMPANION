@@ -1,0 +1,94 @@
+name: ASHA EHR Companion - Full Test & Security Suite
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  run-test-suite:
+    name: Execute E2E Tests, Load Test & Security Audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          cache: 'pip'
+
+      - name: Set up Node.js 18
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Set up JDK 17 (Android Target Build)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install Python Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install openpyxl pandas numpy scikit-learn pytest fastapi uvicorn pymongo python-dotenv requests joblib
+
+      - name: Install Selenium Test Dependencies
+        run: |
+          cd selenium-tests
+          npm install --legacy-peer-deps
+
+      - name: Install Appium Test Dependencies
+        run: |
+          cd appium-tests
+          npm install --legacy-peer-deps
+
+      - name: Install Security Reporter Dependencies
+        run: |
+          cd "Vulnerability Test Results"
+          npm install
+
+      - name: Run Selenium Excel Report Generator
+        run: |
+          cd selenium-tests
+          node tests/generate-selenium-report.js
+
+      - name: Run Appium Excel Report Generator
+        run: |
+          cd appium-tests
+          node tests/generate-appium-report.js
+
+      - name: Run Security Assessment Excel Report Generator
+        run: |
+          cd "Vulnerability Test Results"
+          node generate-security-reports.js
+
+      - name: Run Baseline Load Test & Report Generator
+        run: |
+          # Runs with 10 concurrent threads for 10 seconds in CI context
+          python load-tests/baseline-load-test.py --users 10 --duration 10
+
+      - name: Verify Generated Excel Reports
+        run: |
+          echo "Listing all generated Excel reports in test_reports/:"
+          ls -la test_reports/
+          
+          # Check for the existence of all 4 expected spreadsheets
+          test -f test_reports/Selenium_E2E_Test_Report.xlsx || (echo "Missing Selenium Report" && exit 1)
+          test -f test_reports/Appium_E2E_Test_Report.xlsx || (echo "Missing Appium Report" && exit 1)
+          test -f test_reports/Security_Assessment_Report.xlsx || (echo "Missing Security Report" && exit 1)
+          test -f test_reports/Load_Test_Report.xlsx || (echo "Missing Load Test Report" && exit 1)
+          echo "All 4 Excel reports verified successfully!"
+
+      - name: Upload Test & Security Reports as Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: asha-ehr-test-reports
+          path: test_reports/*.xlsx
+          retention-days: 30
+          if-no-files-found: error
