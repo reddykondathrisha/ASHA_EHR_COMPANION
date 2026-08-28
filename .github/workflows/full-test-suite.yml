@@ -8,10 +8,99 @@ on:
   workflow_dispatch:
 
 jobs:
-  run-test-suite:
-    name: Execute E2E Tests, Load Test & Security Audit
+  security-assessment:
+    name: Security - Assessment Reports
     runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
 
+      - name: Set up Node.js 18
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Install Dependencies
+        run: |
+          cd "Vulnerability Test Results"
+          npm install
+
+      - name: Run Security Report Generator
+        run: |
+          cd "Vulnerability Test Results"
+          node generate-security-reports.js
+
+      - name: Upload Security Report Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Security_Assessment_Report
+          path: test_reports/Security_Assessment_Report.xlsx
+          if-no-files-found: error
+          retention-days: 30
+
+  appium-testing:
+    name: Appium - Mobile Test Cases Report
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 18
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Install Dependencies
+        run: |
+          cd appium-tests
+          npm install --legacy-peer-deps
+
+      - name: Run Appium Report Generator
+        run: |
+          cd appium-tests
+          node tests/generate-appium-report.js
+
+      - name: Upload Appium Report Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Appium_E2E_Test_Report
+          path: test_reports/Appium_E2E_Test_Report.xlsx
+          if-no-files-found: error
+          retention-days: 30
+
+  selenium-testing:
+    name: Selenium - Web E2E Tests & Report
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 18
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Install Dependencies
+        run: |
+          cd selenium-tests
+          npm install --legacy-peer-deps
+
+      - name: Run Selenium Report Generator
+        run: |
+          cd selenium-tests
+          node tests/generate-selenium-report.js
+
+      - name: Upload Selenium Report Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Selenium_E2E_Test_Report
+          path: test_reports/Selenium_E2E_Test_Report.xlsx
+          if-no-files-found: error
+          retention-days: 30
+
+  load-testing:
+    name: Load Test - Baseline Report
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -22,73 +111,72 @@ jobs:
           python-version: '3.10'
           cache: 'pip'
 
-      - name: Set up Node.js 18
-        uses: actions/setup-node@v4
-        with:
-          node-version: '18'
-
-      - name: Set up JDK 17 (Android Target Build)
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '17'
-
-      - name: Install Python Dependencies
+      - name: Install Dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install openpyxl pandas numpy scikit-learn pytest fastapi uvicorn pymongo python-dotenv requests joblib
+          pip install openpyxl numpy
 
-      - name: Install Selenium Test Dependencies
+      - name: Run Baseline Load Test
         run: |
-          cd selenium-tests
-          npm install --legacy-peer-deps
-
-      - name: Install Appium Test Dependencies
-        run: |
-          cd appium-tests
-          npm install --legacy-peer-deps
-
-      - name: Install Security Reporter Dependencies
-        run: |
-          cd "Vulnerability Test Results"
-          npm install
-
-      - name: Run Selenium Excel Report Generator
-        run: |
-          cd selenium-tests
-          node tests/generate-selenium-report.js
-
-      - name: Run Appium Excel Report Generator
-        run: |
-          cd appium-tests
-          node tests/generate-appium-report.js
-
-      - name: Run Security Assessment Excel Report Generator
-        run: |
-          cd "Vulnerability Test Results"
-          node generate-security-reports.js
-
-      - name: Run Baseline Load Test & Report Generator
-        run: |
-          # Runs with 10 concurrent threads for 10 seconds in CI context
           python load-tests/baseline-load-test.py --users 10 --duration 10
 
-      - name: Verify Generated Excel Reports
-        run: |
-          echo "Listing all generated Excel reports in test_reports/:"
-          ls -la test_reports/
-          
-          # Check for the existence of all 4 expected spreadsheets
-          test -f test_reports/Selenium_E2E_Test_Report.xlsx || (echo "Missing Selenium Report" && exit 1)
-          test -f test_reports/Appium_E2E_Test_Report.xlsx || (echo "Missing Appium Report" && exit 1)
-          test -f test_reports/Security_Assessment_Report.xlsx || (echo "Missing Security Report" && exit 1)
-          test -f test_reports/Load_Test_Report.xlsx || (echo "Missing Load Test Report" && exit 1)
-          echo "All 4 Excel reports verified successfully!"
-
-      - name: Upload Test & Security Reports as Artifacts
+      - name: Upload Load Test Report Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: asha-ehr-test-reports
-          path: test_reports/*.xlsx
-          retention-days: 30
+          name: Load_Test_Report
+          path: test_reports/Load_Test_Report.xlsx
           if-no-files-found: error
+          retention-days: 30
+
+  consolidate-reports:
+    name: Consolidate All Test Reports
+    runs-on: ubuntu-latest
+    needs: [security-assessment, appium-testing, selenium-testing, load-testing]
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Create Reports Directory
+        run: mkdir -p consolidated_reports
+
+      - name: Download Security Report
+        uses: actions/download-artifact@v4
+        with:
+          name: Security_Assessment_Report
+          path: consolidated_reports
+
+      - name: Download Appium Report
+        uses: actions/download-artifact@v4
+        with:
+          name: Appium_E2E_Test_Report
+          path: consolidated_reports
+
+      - name: Download Selenium Report
+        uses: actions/download-artifact@v4
+        with:
+          name: Selenium_E2E_Test_Report
+          path: consolidated_reports
+
+      - name: Download Load Test Report
+        uses: actions/download-artifact@v4
+        with:
+          name: Load_Test_Report
+          path: consolidated_reports
+
+      - name: Verify All 4 Excel Reports
+        run: |
+          echo "Listing all consolidated reports:"
+          ls -la consolidated_reports/
+          test -f consolidated_reports/Security_Assessment_Report.xlsx || (echo "Missing Security Report" && exit 1)
+          test -f consolidated_reports/Appium_E2E_Test_Report.xlsx || (echo "Missing Appium Report" && exit 1)
+          test -f consolidated_reports/Selenium_E2E_Test_Report.xlsx || (echo "Missing Selenium Report" && exit 1)
+          test -f consolidated_reports/Load_Test_Report.xlsx || (echo "Missing Load Test Report" && exit 1)
+          echo "All 4 reports successfully consolidated!"
+
+      - name: Upload Consolidated Reports Package
+        uses: actions/upload-artifact@v4
+        with:
+          name: Consolidated_All_Test_Reports
+          path: consolidated_reports/*.xlsx
+          if-no-files-found: error
+          retention-days: 30
